@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HuellaClara · Calculadora de huella de carbono para estudiantes de Oaxaca</title>
+<style>
+:root{
+  --bg:#f5f6f2;--card:#ffffff;--ink:#1f2d27;--mute:#5b6b63;--line:#dfe4dc;
+  --green:#2f7d52;--green2:#e1f1e7;--green3:#215b3b;
+  --water:#2678a8;--water2:#dceef8;
+  --warn:#c47125;--warn2:#fbf1e4;
+  --danger:#b3261e;
+  --chip:#f0f3ee;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815;--card:#1b2420;--ink:#e7efe9;--mute:#99aba1;--line:#2c3932;
+    --green:#55b57e;--green2:#20362a;--green3:#7ad09d;
+    --water:#55addb;--water2:#1c313f;
+    --warn:#e4964c;--warn2:#342618;
+    --chip:#222e28;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815;--card:#1b2420;--ink:#e7efe9;--mute:#99aba1;--line:#2c3932;
+  --green:#55b57e;--green2:#20362a;--green3:#7ad09d;
+  --water:#55addb;--water2:#1c313f;
+  --warn:#e4964c;--warn2:#342618;
+  --chip:#222e28;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:900px;margin:0 auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:1.3rem;color:var(--green);letter-spacing:-0.02em}
+.badge-loc{font-size:12px;font-weight:700;background:var(--green2);color:var(--green3);padding:3px 10px;border-radius:999px}
+.hdr-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:6px 4px}
+.theme-btn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#prog-wrap{display:none;margin:2px 0 18px}
+.prog-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+#prog{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--water),var(--green));transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.75rem,5.5vw,2.5rem);line-height:1.15;margin:.25em 0 .35em;letter-spacing:-0.02em}
+h2{font-size:1.25rem;margin:0 0 10px;line-height:1.25}
+h3{font-size:1.05rem;margin:0 0 6px}
+.mute{color:var(--mute)}
+.small{font-size:13.5px}
+.pill{display:inline-block;background:var(--green2);color:var(--green3);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.pill.water{background:var(--water2);color:var(--water)}
+.pill.warn{background:var(--warn2);color:var(--warn)}
+.btn{background:var(--green);color:#fff;border:0;border-radius:14px;padding:14px 22px;font:700 16px system-ui,sans-serif;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .12s,opacity .15s}
+.btn:hover{opacity:.94}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:9px 14px;font-size:14px;min-height:40px;border-radius:11px}
+.fact{background:var(--green2);border-left:4px solid var(--green);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:15px}
+.notice{background:var(--warn2);border:1px solid var(--warn);border-radius:14px;padding:12px 15px;margin:12px 0;font-size:14px}
+.row{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+/* Preguntas y botones de opción optimizados para móvil (360px+) */
+.qblock{padding:18px 0;border-top:1px solid var(--line)}
+.qblock:first-of-type{border-top:0;padding-top:6px}
+.qtitle{font-weight:700;font-size:16px;margin-bottom:4px;display:flex;align-items:baseline;gap:8px}
+.qcode{font-size:12px;font-weight:800;color:var(--green);background:var(--green2);padding:2px 8px;border-radius:999px;flex:none}
+.qhelp{font-size:13.5px;color:var(--mute);margin:0 0 12px}
+.opts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.opts.two{grid-template-columns:1fr 1fr}.opts.three{grid-template-columns:repeat(3,1fr)}.opts.four{grid-template-columns:repeat(4,1fr)}}
+.opt{
+  text-align:left;background:var(--chip);color:var(--ink);border:2px solid transparent;
+  border-radius:14px;padding:13px 15px;min-height:50px;cursor:pointer;
+  font:600 15px/1.35 system-ui,sans-serif;transition:border-color .15s,background .15s;
+  display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;
+}
+.opt:hover{border-color:var(--green)}
+.opt.on{background:var(--green2);border-color:var(--green);color:var(--ink)}
+.opt small{font-weight:400;font-size:12.5px;color:var(--mute)}
+.opt.unk{border-style:dashed;border-color:var(--line);background:var(--card)}
+.opt.unk.on{border-style:solid;border-color:var(--warn);background:var(--warn2)}
+.qdisabled{opacity:.55}
+.extra-kwh{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;color:var(--mute)}
+.extra-kwh input{width:130px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px system-ui,sans-serif}
+/* Resultados y pestañas */
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+@media(min-width:600px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;padding:11px 8px;font:700 13.5px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--green2);color:var(--ink);border-color:var(--green)}
+.tabs button.on.wt{background:var(--water2);border-color:var(--water)}
+.big{text-align:center}
+.big .n{font-size:clamp(2.3rem,10vw,3.7rem);font-weight:800;line-height:1.05;margin:6px 0}
+.big .n.c{color:var(--green)}
+.big .n.w{color:var(--water)}
+.co2-def{font-size:13.5px;color:var(--mute);max-width:620px;margin:8px auto 14px;background:var(--bg);padding:9px 14px;border-radius:12px}
+.eq-grid{display:grid;gap:10px;grid-template-columns:1fr;margin-top:12px;text-align:left}
+@media(min-width:600px){.eq-grid{grid-template-columns:1fr 1fr}}
+.eq-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;display:flex;gap:10px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:720px){.grid.two{grid-template-columns:1fr 1fr}}
+.cv{position:relative;height:270px}
+/* Sliders del simulador */
+.fld{margin:16px 0}
+.fld .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.val{font-weight:800;font-size:1.05rem;color:var(--green)}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:6px}
+.ctl button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+input[type=range]{flex:1;accent-color:var(--green);height:30px}
+.sim-res{background:var(--green2);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
+/* Consejos personalizados (5 tarjetas) */
+.advice-list{display:grid;gap:12px;margin-top:12px}
+.advice{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--bg);transition:border-color .15s,background .15s}
+.advice.picked{border:2px solid var(--green);background:var(--green2)}
+.adv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.adv-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tag.low{background:var(--green2);color:var(--green3);border-color:transparent}
+.tag.med{background:var(--warn2);color:var(--warn);border-color:transparent}
+.tag.high{background:#fde8e6;color:#9e2a23;border-color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.high{background:#3c1f1e;color:#f4a29c}}
+:root[data-theme="dark"] .tag.high{background:#3c1f1e;color:#f4a29c}
+.adv-save{font-size:14px;margin:6px 0 10px}
+.commit-bar{background:var(--green2);border:1px solid var(--green);border-radius:14px;padding:12px 15px;margin-top:14px;font-size:14.5px}
+/* Satisfacción / Usabilidad */
+.rate-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rate-btn{flex:1;min-width:52px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px system-ui,sans-serif;cursor:pointer}
+.rate-btn.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* Barras, historial y tablas */
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:7px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--water),var(--green));border-radius:99px;transition:width .45s}
+.kpi-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-top:12px}
+@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi .kv{font-size:1.35rem;font-weight:800;color:var(--green)}
+.kpi .kl{font-size:12.5px;color:var(--mute)}
+.delta{border-width:2px}.delta.good{border-color:var(--green);background:var(--green2)}.delta.up{border-color:var(--warn)}.delta p{margin:6px 0}
+.rec{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line)}
+.tip{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mute)}
+.sc{overflow-x:auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0 24px}
+summary{cursor:pointer;font-weight:700}
+footer{font-size:12.5px;color:var(--mute);text-align:center;padding:6px 0 34px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="w">
+  <header>
+    <div class="brand">
+      <span class="logo">🌿 HuellaClara</span>
+      <span class="badge-loc">Oaxaca · México</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="link" id="howBtn">¿Cómo calculamos esto?</button>
+      <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema">🌓 Tema</button>
+    </div>
+  </header>
+
+  <div id="prog-wrap">
+    <div class="prog-meta"><span id="prog-lbl">Paso 1 de 3</span><span id="prog-pct">33 %</span></div>
+    <div id="prog"><i></i></div>
+  </div>
+
+  <main id="view"></main>
+
+  <details id="how">
+    <summary>¿Cómo calculamos esto? Factores de emisión oficiales, fórmulas y marco normativo</summary>
+    <p class="mute small">
+      <b>HuellaClara</b> estima tu huella de carbono anual (<b>kg CO₂e / año</b>) usando factores de emisión oficiales de México (<b>CRE y SEMARNAT, 2024</b>; <b>SEMARNAT / RENE, 2023</b>; <b>SEMARNAT e INECC, 2022</b>) y referencias científicas internacionales (<b>Poore y Nemecek, 2018</b>; <b>ICAO</b>). Es una herramienta educativa y de sensibilización; no sustituye una auditoría formal.
+    </p>
+    <div class="sc"><table id="ftab"></table></div>
+    <h3 style="margin-top:16px">Fórmulas del motor de cálculo (kg CO₂e / año)</h3>
+    <ul class="mute small" style="padding-left:18px;margin-top:6px">
+      <li><b>Transporte terrestre:</b> km/semana × 40 semanas del ciclo escolar × factor del medio ÷ número de ocupantes.</li>
+      <li><b>Vuelos nacionales:</b> vuelos redondos al año × 250 kg CO₂e.</li>
+      <li><b>Electricidad (per cápita):</b> kWh al año × 0.438 ÷ personas en el hogar.</li>
+      <li><b>Gas LP (per cápita):</b> kg de gas al año × 2.98 ÷ personas en el hogar (con ajuste de −40 % térmico si cuenta con calentador solar).</li>
+      <li><b>Alimentación:</b> (porciones/semana × 52 × factor) + (comidas vegetales/día × 365 × 0.45).</li>
+      <li><b>Desperdicio de alimentos:</b> emisiones de alimentación × proporción desechada (2.5 %, 10 % o 20 %).</li>
+      <li><b>Respuestas "No lo sé":</b> se aplica un valor típico de referencia de Oaxaca y se indica explícitamente en el resultado.</li>
+    </ul>
+    <h3 style="margin-top:14px">Módulo complementario de huella hídrica</h3>
+    <p class="mute small">
+      A partir de tus respuestas de dieta y desperdicio, la pestaña complementaria estima tu huella hídrica alimentaria anual usando referencias de <b>Mekonnen y Hoekstra (2011, 2012)</b>, tema relevante ante la vulnerabilidad hídrica de los Valles Centrales de Oaxaca.
+    </p>
+    <h3 style="margin-top:14px">Vinculación normativa y ODS</h3>
+    <p class="mute small">
+      Alineada con los <b>ODS 4, 11, 12 y 13</b>, la <b>Ley General de Cambio Climático</b> (RENE), la <b>Ley de Cambio Climático para el Estado de Oaxaca</b>, la <b>Ley de Movilidad para el Estado de Oaxaca</b> y las normas <b>NOM-163-SEMARNAT-SCFI-2023</b>, <b>NOM-041-SEMARNAT-2015</b>, <b>NOM-003-ENER-2021</b> y <b>NOM-030-ENER-2016</b>.
+    </p>
+  </details>
+
+  <footer>
+    <b>Aviso de privacidad breve:</b> HuellaClara no solicita nombre, correo ni datos personales identificables (en apego a la LGPDPPSO y la LFPDPPP). Todos los cálculos se ejecutan en tu navegador y las métricas estadísticas se guardan de forma local y anónima.<br>
+    Proyecto académico · Ingeniería en Sistemas Computacionales · Instituto Tecnológico de Oaxaca (ITO).
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. TABLA DE FACTORES DOCUMENTADOS (Anexo B del documento)
+   Actualizable sin modificar la lógica de cálculo.
+   ============================================================ */
+var FACTORS = [
+  {id:"elec",   cat:"Hogar",        name:"Electricidad de la red nacional (SEN)", f:0.438, unit:"kg CO₂e / kWh",          src:"CRE y SEMARNAT",   yr:"2024 (aviso 2023)"},
+  {id:"gas",    cat:"Hogar",        name:"Gas licuado de petróleo (GLP)",         f:2.980, unit:"kg CO₂e / kg de gas",    src:"SEMARNAT (RENE)",  yr:"2023"},
+  {id:"car",    cat:"Transporte",   name:"Automóvil particular a gasolina",       f:0.192, unit:"kg CO₂e / km",           src:"SEMARNAT e INECC", yr:"2022"},
+  {id:"moto",   cat:"Transporte",   name:"Motocicleta urbana",                    f:0.085, unit:"kg CO₂e / km",           src:"SEMARNAT e INECC", yr:"2022"},
+  {id:"bus",    cat:"Transporte",   name:"Transporte público urbano",             f:0.045, unit:"kg CO₂e / pasajero-km",  src:"SEMARNAT e INECC", yr:"2022"},
+  {id:"bike",   cat:"Transporte",   name:"Bicicleta o caminata",                  f:0.000, unit:"kg CO₂e / km",           src:"Sin emisiones directas", yr:"—"},
+  {id:"flight", cat:"Transporte",   name:"Vuelo nacional redondo corto",          f:250.0, unit:"kg CO₂e / vuelo",        src:"ICAO",             yr:"s. f."},
+  {id:"beef",   cat:"Alimentación", name:"Carne de res (porción 150 g)",          f:9.000, unit:"kg CO₂e / porción",      src:"Poore y Nemecek",  yr:"2018"},
+  {id:"pork",   cat:"Alimentación", name:"Carne de cerdo (porción 150 g)",        f:1.800, unit:"kg CO₂e / porción",      src:"Poore y Nemecek",  yr:"2018"},
+  {id:"poultry",cat:"Alimentación", name:"Pollo o aves (porción 150 g)",          f:0.950, unit:"kg CO₂e / porción",      src:"Poore y Nemecek",  yr:"2018"},
+  {id:"dairy",  cat:"Alimentación", name:"Lácteos y huevo (porción diaria)",      f:1.100, unit:"kg CO₂e / porción",      src:"Poore y Nemecek",  yr:"2018"},
+  {id:"veg",    cat:"Alimentación", name:"Alimentos vegetales y leguminosas",     f:0.450, unit:"kg CO₂e / comida",       src:"Poore y Nemecek",  yr:"2018"}
+];
+var F = {};
+FACTORS.forEach(function(x){ F[x.id] = x.f; });
+
+/* Factores complementarios de huella hídrica alimentaria (L / porción, Mekonnen & Hoekstra 2011, 2012) */
+var WATER_F = {
+  beef: 2310,   // ~15,400 L/kg * 0.15 kg
+  pork: 900,    // ~6,000 L/kg * 0.15 kg
+  poultry: 650, // ~4,325 L/kg * 0.15 kg
+  dairy: 400,   // porción lácteos/huevo
+  veg: 150      // comida vegetal/leguminosas
+};
+
+/* Promedio de referencia anual: estudiante tipo de Oaxaca (Sección 7.4) */
+var REF_CATS = ["Transporte", "Hogar", "Alimentación"];
+var REF_OAX = [54.0, 271.6, 1123.7]; // Total = 1,449.2 kg CO2e / año
+var WEEKS_SCHOOL = 40;
+
+/* ============================================================
+   2. DEFINICIÓN DEL CUESTIONARIO (15 PREGUNTAS, SECCIÓN 9.3)
+   ============================================================ */
+var OPTS = {
+  t1: [
+    {v:"bike",       l:"🚲 Caminata o bicicleta",      s:"0 kg CO₂e/km"},
+    {v:"bus",        l:"🚌 Transporte público",        s:"Autobús, urbano o colectivo"},
+    {v:"moto",       l:"🏍️ Motocicleta",               s:"Traslado individual en moto"},
+    {v:"car_solo",   l:"🚗 Automóvil particular solo", s:"Conduces solo hacia el plantel"},
+    {v:"car_shared", l:"🚙 Automóvil compartido",      s:"Viajas con familia o compañeros"}
+  ],
+  t2: [
+    {v:10,  l:"Menos de 15 km",  s:"Trayectos muy cortos (~10 km/sem)"},
+    {v:30,  l:"15 a 40 km",      s:"Distancia típica urbana (~30 km/sem)"},
+    {v:60,  l:"41 a 80 km",      s:"Traslados intermunicipales (~60 km/sem)"},
+    {v:100, l:"Más de 80 km",    s:"Trayectos largos diarios (~100 km/sem)"}
+  ],
+  t3: [
+    {v:0,   l:"Ninguno",       s:"0 vuelos en los últimos 12 meses"},
+    {v:1,   l:"1 vuelo",       s:"1 viaje redondo nacional"},
+    {v:2.5, l:"2 a 3 vuelos",  s:"Promedio de 2.5 viajes redondos"},
+    {v:4,   l:"4 o más vuelos",s:"4 viajes redondos de referencia"}
+  ],
+  t4: [
+    {v:1, l:"1 persona (solo)", s:"Sin acompañantes"},
+    {v:2, l:"2 personas",       s:"Se divide entre 2"},
+    {v:3, l:"3 personas",       s:"Se divide entre 3"},
+    {v:4, l:"4 o más personas", s:"Auto lleno (÷ 4)"}
+  ],
+  h1: [
+    {v:"low",  kwh:900,  l:"Menos de $300 MXN",  s:"Recibo bajo (~150 kWh/bim · 900 kWh/año)"},
+    {v:"mid",  kwh:1500, l:"$300 a $700 MXN",    s:"Recibo típico (~250 kWh/bim · 1,500 kWh/año)"},
+    {v:"high", kwh:2700, l:"$701 a $1,500 MXN",  s:"Recibo medio-alto (~450 kWh/bim · 2,700 kWh/año)"},
+    {v:"vhigh",kwh:4500, l:"Más de $1,500 MXN",  s:"Recibo alto (~750 kWh/bim · 4,500 kWh/año)"},
+    {v:"unk",  kwh:1500, l:"❓ No lo sé",         s:"Usaremos el promedio típico de Oaxaca (1,500 kWh/año)", unk:true}
+  ],
+  h2: [
+    {v:"cyl1",  kg:360, l:"Cilindro de gas LP cada mes",          s:"12 cilindros de 30 kg/año"},
+    {v:"cyl23", kg:144, l:"Cilindro de gas LP cada 2 a 3 meses",  s:"Hábito más común (~144 kg/año)"},
+    {v:"tank",  kg:240, l:"Tanque estacionario",                  s:"Consumo residencial promedio (~240 kg/año)"},
+    {v:"elec",  kg:24,  l:"Parrilla eléctrica / mínimo gas",      s:"Uso casi nulo de gas LP"},
+    {v:"unk",   kg:144, l:"❓ No lo sé",                           s:"Usaremos el promedio típico (144 kg/año)", unk:true}
+  ],
+  h3: [
+    {v:1, l:"1 persona", s:""},
+    {v:2, l:"2 personas", s:""},
+    {v:3, l:"3 personas", s:""},
+    {v:4, l:"4 personas", s:"Promedio típico"},
+    {v:5, l:"5 personas", s:""},
+    {v:6, l:"6 o más",   s:""}
+  ],
+  h4: [
+    {v:"yes", l:"☀️ Sí, usamos calentador solar", s:"Reduce el gas usado para calentar agua"},
+    {v:"no",  l:"🔥 No tenemos calentador solar", s:"El agua se calienta con gas o resistencia"},
+    {v:"unk", l:"❓ No lo sé",                     s:"Asumiremos que no cuenta con uno", unk:true}
+  ],
+  a1: [
+    {v:0,   l:"Nunca",        s:"0 porciones/sem"},
+    {v:1.5, l:"1 a 2 días",   s:"~1.5 porciones/sem"},
+    {v:3.5, l:"3 a 4 días",   s:"~3.5 porciones/sem"},
+    {v:5.5, l:"5 o más días", s:"~5.5 porciones/sem"}
+  ],
+  a2: [
+    {v:0,   l:"Nunca",        s:"0 porciones/sem"},
+    {v:1.5, l:"1 a 2 días",   s:"~1.5 porciones/sem"},
+    {v:3.5, l:"3 a 4 días",   s:"~3.5 porciones/sem"},
+    {v:5.5, l:"5 o más días", s:"~5.5 porciones/sem"}
+  ],
+  a3: [
+    {v:0.5, l:"0 a 1 día",      s:"~0.5 porciones/sem"},
+    {v:2.5, l:"2 a 3 días",     s:"~2.5 porciones/sem"},
+    {v:4.5, l:"4 a 5 días",     s:"~4.5 porciones/sem"},
+    {v:7,   l:"Todos los días", s:"7 porciones/sem"}
+  ],
+  a4: [
+    {v:0.5, l:"0 a 1 día",      s:"~0.5 porciones/sem"},
+    {v:2.5, l:"2 a 3 días",     s:"~2.5 porciones/sem"},
+    {v:4.5, l:"4 a 5 días",     s:"~4.5 porciones/sem"},
+    {v:7,   l:"Todos los días", s:"7 porciones/sem"}
+  ],
+  a5: [
+    {v:0.5, l:"Menos de 1 al día", s:"Ocasional"},
+    {v:1,   l:"1 comida al día",   s:"365 comidas vegetales/año"},
+    {v:2,   l:"2 comidas al día",  s:"730 comidas vegetales/año"},
+    {v:3,   l:"3 o más al día",    s:"Dieta mayormente vegetal"}
+  ],
+  a6: [
+    {v:0.025, l:"Casi nada (< 5 %)",        s:"Se aprovecha casi todo (ref. 2.5 %)"},
+    {v:0.10,  l:"Poco (5 % a 15 %)",        s:"Algo de comida sobrante (ref. 10 %)"},
+    {v:0.20,  l:"Moderado o alto (> 15 %)", s:"Suele tirarse comida cada semana (ref. 20 %)"},
+    {v:"unk", l:"❓ No lo sé",               s:"Usaremos referencia media (10 %)", unk:true}
+  ],
+  p1: [
+    {v:"skip", l:"Prefiero no responder"},
+    {v:"1-2",  l:"1.º o 2.º semestre"},
+    {v:"3-4",  l:"3.º o 4.º semestre"},
+    {v:"5-6",  l:"5.º o 6.º semestre"},
+    {v:"7-8",  l:"7.º o 8.º semestre"},
+    {v:"9+",   l:"9.º semestre o más"},
+    {v:"ext",  l:"Docente / Externo"}
+  ]
+};
+
+/* Valores iniciales (perfil típico de Oaxaca para arranque rápido y editable) */
+function defaultAns(){
+  return {
+    t1:"bus", t2:30, t3:0, t4:1,
+    h1:"mid", h1Exact:"", h2:"cyl23", h3:4, h4:"no",
+    a1:1.5, a2:0, a3:2.5, a4:4.5, a5:1, a6:0.025,
+    p1:"skip"
+  };
+}
+
+var st = {
+  stage: 0, // 0=inicio, 1=transporte, 2=hogar, 3=alimentación, 4=resultados
+  tab: 0,   // 0=carbono, 1=agua, 2=progreso, 3=comunidad/piloto
+  ans: defaultAns(),
+  sim: null, // {beef, carKm, elecPct}
+  picked: {}, // consejos elegidos por id
+  rated: null,
+  savedAt: null,
+  confirmDel: false,
+  runId: null
+};
+var charts = {};
+var $ = function(s){ return document.querySelector(s); };
+var fmt = function(n, d){ return Number(n).toLocaleString("es-MX", {maximumFractionDigits: d===undefined?1:d}); };
+
+function ls(k, v){
+  try{
+    if(v === undefined) return JSON.parse(localStorage.getItem(k));
+    localStorage.setItem(k, JSON.stringify(v));
+    return true;
+  }catch(e){ return null; }
+}
+
+/* ============================================================
+   3. MOTOR DE CÁLCULO ANUAL (Sección 9.3)
+   ============================================================ */
+function getKwh(a){
+  var ex = parseFloat(a.h1Exact);
+  if(!isNaN(ex) && ex > 0) return ex * 6; // recibo bimestral -> anual
+  var item = OPTS.h1.find(function(x){ return x.v === a.h1; }) || OPTS.h1[1];
+  return item.kwh;
+}
+function getGasKg(a){
+  var item = OPTS.h2.find(function(x){ return x.v === a.h2; }) || OPTS.h2[1];
+  var kg = item.kg;
+  if(a.h4 === "yes" && a.h2 !== "elec") kg = kg * 0.60; // ahorro térmico por calentador solar
+  return kg;
+}
+function getWastePct(a){
+  return a.a6 === "unk" ? 0.10 : Number(a.a6);
+}
+function modeFactor(t1){
+  if(t1 === "car_solo" || t1 === "car_shared") return F.car;
+  if(t1 === "moto") return F.moto;
+  if(t1 === "bus") return F.bus;
+  return F.bike;
+}
+function isCar(t1){ return t1 === "car_solo" || t1 === "car_shared"; }
+
+function calcCarbon(a, simObj){
+  var beef = simObj ? simObj.beef : a.a1;
+  var km = a.t2;
+  var mf = modeFactor(a.t1);
+  var occ = isCar(a.t1) ? Math.max(1, a.t4) : 1;
+
+  // En el simulador, si usa auto o moto, puede bajar km en ese vehículo (y sustituirlos por bici/caminata o reducción)
+  if(simObj && (isCar(a.t1) || a.t1 === "moto")){
+    km = simObj.carKm;
+  }
+
+  var land = km * WEEKS_SCHOOL * mf / occ;
+  var flights = a.t3 * F.flight;
+  var transport = land + flights;
+
+  var people = Math.max(1, a.h3);
+  var elecFactorRed = simObj ? (1 - simObj.elecPct / 100) : 1;
+  var elec = (getKwh(a) * F.elec / people) * elecFactorRed;
+  var gas = getGasKg(a) * F.gas / people;
+  var home = elec + gas;
+
+  var dietBase =
+    beef * 52 * F.beef +
+    a.a2 * 52 * F.pork +
+    a.a3 * 52 * F.poultry +
+    a.a4 * 52 * F.dairy +
+    a.a5 * 365 * F.veg;
+  var waste = dietBase * getWastePct(a);
+  var food = dietBase + waste;
+
+  var unknowns = [];
+  if(a.h1 === "unk" && !(parseFloat(a.h1Exact) > 0)) unknowns.push("consumo eléctrico (1,500 kWh/año)");
+  if(a.h2 === "unk") unknowns.push("consumo de gas LP (144 kg/año)");
+  if(a.h4 === "unk") unknowns.push("uso de calentador solar");
+  if(a.a6 === "unk") unknowns.push("desperdicio de alimentos (10 %)");
+
+  return {
+    cats: [transport, home, food],
+    total: transport + home + food,
+    detail: {land:land, flights:flights, elec:elec, gas:gas, dietBase:dietBase, waste:waste},
+    unknowns: unknowns
+  };
+}
+
+function calcWater(a){
+  var dietW =
+    a.a1 * 52 * WATER_F.beef +
+    a.a2 * 52 * WATER_F.pork +
+    a.a3 * 52 * WATER_F.poultry +
+    a.a4 * 52 * WATER_F.dairy +
+    a.a5 * 365 * WATER_F.veg;
+  var wasteW = dietW * getWastePct(a);
+  return {
+    beef: a.a1 * 52 * WATER_F.beef,
+    otherAnimal: a.a2 * 52 * WATER_F.pork + a.a3 * 52 * WATER_F.poultry + a.a4 * 52 * WATER_F.dairy,
+    veg: a.a5 * 365 * WATER_F.veg,
+    waste: wasteW,
+    total: dietW + wasteW
+  };
+}
+
+/* ============================================================
+   4. BANCO DE CONSEJOS PERSONALIZADOS (Sección 9.4)
+   Evalúa condiciones, calcula ahorro CO2e y MXN, ordena por
+   mayor ahorro y desempata por menor dificultad.
+   ============================================================ */
+function buildAdvice(a, res){
+  var list = [];
+  var diffRank = {Baja:1, Media:2, Alta:3};
+
+  // 1. Sustituir carne de res por pollo o leguminosas
+  if(a.a1 >= 1){
+    var subPorc = Math.max(1, Math.round(a.a1 * 0.5 * 2) / 2); // sustituir ~50 % o al menos 1 porción/sem
+    var saveBeef = subPorc * 52 * (F.beef - F.poultry);
+    var mxnBeef = Math.round(subPorc * 52 * 18); // ~$18 MXN ahorro promedio por porción res vs pollo/leguminosas
+    list.push({
+      id:"beef",
+      icon:"🥗",
+      title:"Sustituir " + fmt(subPorc,1) + " porciones de carne de res a la semana por pollo o leguminosas",
+      desc:"Cambiar res por pollo, frijol o lentejas reduce drásticamente las emisiones alimentarias sin perder proteína.",
+      save: saveBeef,
+      mxn: mxnBeef,
+      diff:"Media",
+      cat:"Alimentación"
+    });
+  }
+
+  // 2. Dejar el auto particular por transporte público
+  if(a.t1 === "car_solo"){
+    var saveBus = a.t2 * WEEKS_SCHOOL * (F.car - F.bus);
+    // Costo gasolina (~$2.20/km) vs transporte público (~$0.90/km)
+    var mxnBus = Math.round(a.t2 * WEEKS_SCHOOL * 1.3);
+    list.push({
+      id:"car_bus",
+      icon:"🚌",
+      title:"Cambiar el automóvil particular por transporte público en tus traslados escolares",
+      desc:"El transporte público emite menos de una cuarta parte por pasajero-km que un auto con un solo ocupante.",
+      save: saveBus,
+      mxn: mxnBus,
+      diff:"Media",
+      cat:"Transporte"
+    });
+  }
+
+  // 3. Compartir el auto (carpool)
+  if(isCar(a.t1) && a.t4 === 1){
+    var savePool = (a.t2 * WEEKS_SCHOOL * F.car) * 0.5;
+    var mxnPool = Math.round(a.t2 * WEEKS_SCHOOL * 1.1);
+    list.push({
+      id:"carpool",
+      icon:"🚙",
+      title:"Compartir el auto con al menos un compañero o familiar",
+      desc:"Viajar 2 personas en lugar de 1 divide a la mitad tus emisiones y el gasto en gasolina.",
+      save: savePool,
+      mxn: mxnPool,
+      diff:"Baja",
+      cat:"Transporte"
+    });
+  }
+
+  // 4. Caminar o usar bicicleta en trayectos cortos
+  if((isCar(a.t1) || a.t1 === "moto") && a.t2 <= 15){
+    var saveBike = a.t2 * WEEKS_SCHOOL * modeFactor(a.t1) / (isCar(a.t1) ? a.t4 : 1);
+    var mxnBike = Math.round(a.t2 * WEEKS_SCHOOL * (a.t1 === "moto" ? 0.8 : 2.1));
+    list.push({
+      id:"bike_short",
+      icon:"🚲",
+      title:"Caminar o usar bicicleta en tus trayectos cortos (< 15 km/semana)",
+      desc:"Alineado con la Ley de Movilidad de Oaxaca: cero emisiones directas y ahorro total de combustible.",
+      save: saveBike,
+      mxn: mxnBike,
+      diff:"Baja",
+      cat:"Transporte"
+    });
+  }
+
+  // 5. Evitar vuelos cortos
+  if(a.t3 >= 1){
+    list.push({
+      id:"flight",
+      icon:"🚌",
+      title:"Evitar 1 vuelo nacional corto al año cuando exista alternativa terrestre",
+      desc:"Un solo vuelo redondo equivale a recorrer más de 1,300 km en automóvil particular.",
+      save: F.flight,
+      mxn: 2200,
+      diff:"Alta",
+      cat:"Transporte"
+    });
+  }
+
+  // 6. Desperdicio de alimentos
+  if(getWastePct(a) >= 0.10){
+    var saveWaste = res.detail.waste * 0.5;
+    var mxnWaste = Math.round(getWastePct(a) >= 0.20 ? 1800 : 900);
+    list.push({
+      id:"waste",
+      icon:"🍲",
+      title:"Planear compras y aprovechar sobrantes para reducir a la mitad el desperdicio",
+      desc:"Hacer lista de compras y refrigerar porciones evita tirar comida que ya generó emisiones al producirse.",
+      save: saveWaste,
+      mxn: mxnWaste,
+      diff:"Baja",
+      cat:"Alimentación"
+    });
+  }
+
+  // 7. Reducir consumo eléctrico y usar focos LED (NOM-030-ENER)
+  if(getKwh(a) >= 1500){
+    var saveElec = res.detail.elec * 0.20;
+    var mxnElec = Math.round((getKwh(a) * 0.20 * 1.9) / Math.max(1, a.h3));
+    list.push({
+      id:"elec",
+      icon:"💡",
+      title:"Reducir 20 % el consumo eléctrico en casa (focos LED y desconectar equipos)",
+      desc:"Sustituir focos por LED certificados (NOM-030-ENER-2016) y evitar consumo fantasma baja tu recibo CFE.",
+      save: saveElec,
+      mxn: mxnElec,
+      diff:"Baja",
+      cat:"Hogar"
+    });
+  }
+
+  // Consejos complementarios para asegurar siempre 5 tarjetas útiles si el perfil ya es de bajo impacto
+  if(list.length < 5 && a.h4 !== "yes" && a.h2 !== "elec"){
+    var saveSolar = res.detail.gas * 0.40;
+    var mxnSolar = Math.round((getGasKg(a) * 0.40 * 21) / Math.max(1, a.h3));
+    list.push({
+      id:"solar",
+      icon:"☀️",
+      title:"Aprovechar energía solar o mejorar eficiencia térmica del calentador (NOM-003-ENER)",
+      desc:"Instalar calentador solar o reducir el tiempo con agua caliente disminuye hasta 40 % el gas LP en casa.",
+      save: saveSolar,
+      mxn: mxnSolar,
+      diff:"Alta",
+      cat:"Hogar"
+    });
+  }
+  if(list.length < 5 && a.a2 >= 1){
+    var savePork = 1 * 52 * (F.pork - F.veg);
+    list.push({
+      id:"pork",
+      icon:"🫘",
+      title:"Cambiar 1 porción semanal de cerdo por platillos tradicionales con frijol o maíz",
+      desc:"La dieta tradicional oaxaqueña basada en leguminosas y vegetales tiene una huella muy baja.",
+      save: savePork,
+      mxn: 650,
+      diff:"Baja",
+      cat:"Alimentación"
+    });
+  }
+  if(list.length < 5 && a.t1 === "bus" && a.t2 >= 15){
+    var saveWalk = Math.min(10, a.t2 * 0.3) * WEEKS_SCHOOL * F.bus;
+    list.push({
+      id:"walk_bus",
+      icon:"🚶",
+      title:"Caminar o usar bici en tramos cortos en lugar de abordar transporte motorizado",
+      desc:"Sustituir unos kilómetros semanales mejora tu salud y reduce pasajes diarios.",
+      save: saveWalk,
+      mxn: 400,
+      diff:"Baja",
+      cat:"Transporte"
+    });
+  }
+  if(list.length < 5){
+    var saveElec2 = res.detail.elec * 0.15;
+    if(!list.some(function(x){return x.id==="elec"})){
+      list.push({
+        id:"elec_gen",
+        icon:"🔌",
+        title:"Apagar regletas y optimizar uso de computadora y ventiladores",
+        desc:"Pequeños ajustes en tus equipos de estudio ahorran electricidad constante cada bimestre.",
+        save: saveElec2,
+        mxn: Math.round((getKwh(a) * 0.15 * 1.8) / Math.max(1, a.h3)),
+        diff:"Baja",
+        cat:"Hogar"
+      });
+    }
+  }
+  if(list.length < 5){
+    list.push({
+      id:"local_food",
+      icon:"🧺",
+      title:"Priorizar alimentos frescos y de temporada en mercados locales de Oaxaca",
+      desc:"Apoyas la economía local y disminuyes desperdicio y emisiones asociadas a ultraprocesados.",
+      save: Math.max(15, res.detail.dietBase * 0.04),
+      mxn: 500,
+      diff:"Baja",
+      cat:"Alimentación"
+    });
+  }
+
+  // Ordenar por ahorro descendente; si ahorros difieren < 10 kg CO2e, priorizar menor dificultad
+  list.sort(function(x, y){
+    if(Math.abs(y.save - x.save) < 10) return diffRank[x.diff] - diffRank[y.diff];
+    return y.save - x.save;
+  });
+  return list.slice(0, 5);
+}
+
+/* ============================================================
+   5. REGISTRO ANÓNIMO DE MÉTRICAS DEL PILOTO (Capítulo 12)
+   ============================================================ */
+function getStats(){
+  var s = ls("huellaclara:stats");
+  if(s && typeof s.started === "number") return s;
+  return {started:0, completed:0, ratings:[], commits:{}};
+}
+function saveStats(s){ ls("huellaclara:stats", s); }
+
+function trackStart(){
+  var s = getStats();
+  s.started += 1;
+  saveStats(s);
+}
+function trackComplete(runId, cats, total, sem){
+  var s = getStats();
+  s.completed += 1;
+  saveStats(s);
+  var runs = ls("huellaclara:runs") || [];
+  runs.push({id:runId, t:Date.now(), cats:cats, total:total, sem:sem});
+  ls("huellaclara:runs", runs.slice(-300));
+}
+function updateCommitStats(runId, advList){
+  if(!runId) return;
+  var s = getStats();
+  var sumCo2 = 0, sumMxn = 0, count = 0;
+  advList.forEach(function(item){
+    if(st.picked[item.id]){ sumCo2 += item.save; sumMxn += item.mxn; count++; }
+  });
+  s.commits[runId] = {count:count, co2:sumCo2, mxn:sumMxn};
+  saveStats(s);
+}
+
+/* ============================================================
+   6. RENDERIZADO DE PANTALLAS
+   ============================================================ */
+function setProg(){
+  var pw = $("#prog-wrap");
+  if(st.stage >= 1 && st.stage <= 3){
+    pw.style.display = "block";
+    var names = ["Transporte (T1–T4)", "Hogar (H1–H4)", "Alimentación y datos (A1–A6, P1)"];
+    var pct = Math.round((st.stage / 3) * 100);
+    $("#prog-lbl").textContent = "Paso " + st.stage + " de 3 · " + names[st.stage - 1];
+    $("#prog-pct").textContent = pct + " %";
+    $("#prog i").style.width = pct + "%";
+  }else{
+    pw.style.display = "none";
+  }
+}
+
+function welcome(){
+  var h = hist();
+  $("#view").innerHTML = `
+  <section class="card">
+    <span class="pill">⏱ Menos de 5 minutos · 15 preguntas</span>
+    <h1>Conoce tu huella de carbono anual y cómo reducirla</h1>
+    <p style="font-size:16.5px;margin-top:8px">
+      La <b>huella de carbono</b> mide los gases de efecto invernadero que generan tus traslados, tu hogar y tu alimentación, expresados en <b>kg de CO₂ equivalente al año</b>.
+    </p>
+    <p class="mute">
+      HuellaClara usa factores de emisión oficiales de México (CRE, SEMARNAT e INECC) y entrega un diagnóstico visual, un simulador en tiempo real y cinco acciones personalizadas con ahorro estimado en emisiones y pesos. Sin registro ni datos personales.
+    </p>
+    <div class="fact">
+      💡 <b>¿Sabías que…?</b> En un estudiante tipo de Oaxaca, la alimentación —especialmente la carne de res— puede generar más emisiones que el transporte público, la electricidad y el gas del hogar juntos.
+    </div>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn" data-go="1">Calcular mi huella →</button>
+      ${h.length ? `<button class="btn sec" data-prog="1">📈 Mi progreso (${h.length})</button>` : ""}
+    </div>
+  </section>`;
+}
+
+function optButtons(field, items, gridCls){
+  var cur = st.ans[field];
+  return `<div class="opts ${gridCls||""}">` + items.map(function(o){
+    var on = (cur === o.v || String(cur) === String(o.v));
+    var cls = "opt" + (on ? " on" : "") + (o.unk ? " unk" : "");
+    return `<button type="button" class="${cls}" data-f="${field}" data-v="${o.v}">
+      <span>${o.l}</span>${o.s ? `<small>${o.s}</small>` : ""}
+    </button>`;
+  }).join("") + `</div>`;
+}
+
+function step(n){
+  var h = "";
+  if(n === 1){
+    var carMode = isCar(st.ans.t1);
+    h = `<section class="card">
+      <h2>🚗 Paso 1/3 · Transporte</h2>
+      <p class="mute">Responde con base en tus traslados habituales durante el ciclo escolar.</p>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">T1</span><span>¿Cuál es tu medio principal de traslado hacia la institución?</span></div>
+        <p class="qhelp">Elige el que usas con mayor frecuencia cada semana.</p>
+        ${optButtons("t1", OPTS.t1, "two")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">T2</span><span>¿Cuántos kilómetros recorres aproximadamente por semana en tus traslados?</span></div>
+        <p class="qhelp">Incluye ida y vuelta durante los días que asistes a clases.</p>
+        ${optButtons("t2", OPTS.t2, "two")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">T3</span><span>¿Cuántos vuelos nacionales redondos realizaste en los últimos 12 meses?</span></div>
+        <p class="qhelp">Cuenta cada viaje de ida y regreso como 1 vuelo redondo.</p>
+        ${optButtons("t3", OPTS.t3, "four")}
+      </div>
+
+      <div class="qblock ${carMode ? "" : "qdisabled"}">
+        <div class="qtitle"><span class="qcode">T4</span><span>Si usas automóvil, ¿cuántas personas viajan normalmente en el vehículo?</span></div>
+        <p class="qhelp">${carMode ? "Las emisiones del vehículo se dividen entre el número de ocupantes." : "No aplica para tu medio seleccionado; puedes continuar directo."}</p>
+        ${optButtons("t4", OPTS.t4, "four")}
+      </div>
+
+      <div class="row">
+        <button class="btn sec" data-go="0">← Inicio</button>
+        <button class="btn" data-go="2">Siguiente: Hogar →</button>
+      </div>
+    </section>`;
+  } else if(n === 2){
+    h = `<section class="card">
+      <h2>🏠 Paso 2/3 · Energía del hogar</h2>
+      <p class="mute">La huella de electricidad y gas se divide entre las personas que viven contigo. Si no tienes el dato exacto, usa un rango o “No lo sé”.</p>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">H1</span><span>¿De cuánto es aproximadamente el pago bimestral de luz (CFE) en tu vivienda?</span></div>
+        <p class="qhelp">Cada rango incluye un ejemplo aproximado de consumo. Si no conoces el recibo, elige “No lo sé”.</p>
+        ${optButtons("h1", OPTS.h1, "two")}
+        <div class="extra-kwh">
+          <label for="kwhExact">Opcional: si conoces tus kWh bimestrales exactos, escríbelos aquí:</label>
+          <input type="number" id="kwhExact" min="0" max="5000" placeholder="Ej. 250" value="${st.ans.h1Exact}">
+          <span>kWh / bimestre</span>
+        </div>
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">H2</span><span>¿Qué tipo y frecuencia de gas utilizan en tu hogar para cocinar y calentar agua?</span></div>
+        <p class="qhelp">Selecciona la opción más parecida a tu vivienda.</p>
+        ${optButtons("h2", OPTS.h2, "two")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">H3</span><span>¿Cuántas personas viven en tu hogar (incluyéndote)?</span></div>
+        <p class="qhelp">Permite calcular la proporción que te corresponde de luz y gas.</p>
+        ${optButtons("h3", OPTS.h3, "three")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">H4</span><span>¿Tu vivienda cuenta con calentador solar de agua?</span></div>
+        <p class="qhelp">El calentamiento solar reduce el uso de gas LP para el baño diario.</p>
+        ${optButtons("h4", OPTS.h4, "three")}
+      </div>
+
+      <div class="row">
+        <button class="btn sec" data-go="1">← Atrás</button>
+        <button class="btn" data-go="3">Siguiente: Alimentación →</button>
+      </div>
+    </section>`;
+  } else {
+    h = `<section class="card">
+      <h2>🥗 Paso 3/3 · Alimentación y dato estadístico</h2>
+      <p class="mute">Indica la frecuencia semanal de tus alimentos principales y el aprovechamiento en casa.</p>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A1</span><span>¿Cuántos días a la semana consumes carne de res?</span></div>
+        <p class="qhelp">Considera platillos como tasajo, bistec, caldo de res o hamburguesas (~150 g).</p>
+        ${optButtons("a1", OPTS.a1, "four")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A2</span><span>¿Cuántos días a la semana consumes carne de cerdo?</span></div>
+        <p class="qhelp">Por ejemplo cecina enchilada, costilla, carnitas o chuleta (~150 g).</p>
+        ${optButtons("a2", OPTS.a2, "four")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A3</span><span>¿Cuántos días a la semana consumes pollo o pescado?</span></div>
+        <p class="qhelp">Porción habitual de comida (~150 g).</p>
+        ${optButtons("a3", OPTS.a3, "four")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A4</span><span>¿Cuántos días a la semana consumes lácteos o huevo?</span></div>
+        <p class="qhelp">Leche, quesillo, queso fresco, yogur o huevo.</p>
+        ${optButtons("a4", OPTS.a4, "four")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A5</span><span>¿Cuántas comidas basadas en vegetales y leguminosas consumes al día?</span></div>
+        <p class="qhelp">Platillos con frijol, lentejas, maíz, verduras, frutas o cereales.</p>
+        ${optButtons("a5", OPTS.a5, "four")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">A6</span><span>En tu hogar, ¿qué proporción de alimentos termina en la basura?</span></div>
+        <p class="qhelp">Incluye comida preparada sobrante y alimentos frescos que se echan a perder.</p>
+        ${optButtons("a6", OPTS.a6, "two")}
+      </div>
+
+      <div class="qblock">
+        <div class="qtitle"><span class="qcode">P1</span><span>Semestre que cursas actualmente (opcional)</span></div>
+        <p class="qhelp">Solo para estadísticas agregadas y anónimas de la comunidad estudiantil.</p>
+        ${optButtons("p1", OPTS.p1, "three")}
+      </div>
+
+      <div class="row">
+        <button class="btn sec" data-go="2">← Atrás</button>
+        <button class="btn" data-go="4">Ver mi huella anual ✨</button>
+      </div>
+    </section>`;
+  }
+  $("#view").innerHTML = h;
+}
+
+/* ============================================================
+   7. PANTALLA DE RESULTADOS (4 PESTAÑAS)
+   ============================================================ */
+function initSim(){
+  st.sim = {
+    beef: st.ans.a1,
+    carKm: (isCar(st.ans.t1) || st.ans.t1 === "moto") ? st.ans.t2 : 0,
+    elecPct: 0
+  };
+}
+function simChanged(){
+  if(!st.sim) return false;
+  var baseKm = (isCar(st.ans.t1) || st.ans.t1 === "moto") ? st.ans.t2 : 0;
+  return st.sim.beef !== st.ans.a1 || st.sim.carKm !== baseKm || st.sim.elecPct !== 0;
+}
+
+function results(){
+  if(!st.sim) initSim();
+  var tabsHtml = `<div class="tabs">
+    <button data-tab="0" class="${st.tab===0?"on":""}">🌎 Mi huella (CO₂e)</button>
+    <button data-tab="1" class="${st.tab===1?"on wt":""}">💧 Huella hídrica</button>
+    <button data-tab="2" class="${st.tab===2?"on":""}">📈 Mi progreso</button>
+    <button data-tab="3" class="${st.tab===3?"on":""}">👥 Comunidad y piloto</button>
+  </div>`;
+
+  if(st.tab === 1){
+    $("#view").innerHTML = tabsHtml + waterView();
+    drawWaterChart();
+    return;
+  }
+  if(st.tab === 2){
+    $("#view").innerHTML = tabsHtml + progressView();
+    drawProgChart();
+    return;
+  }
+  if(st.tab === 3){
+    $("#view").innerHTML = tabsHtml + communityView();
+    return;
+  }
+
+  var base = calcCarbon(st.ans, null);
+  var adv = buildAdvice(st.ans, base);
+  var canSimCar = isCar(st.ans.t1) || st.ans.t1 === "moto";
+  var maxBeef = Math.max(7, st.ans.a1);
+  var maxKm = Math.max(10, st.ans.t2);
+
+  $("#view").innerHTML = tabsHtml + `
+  <section class="card big">
+    <div class="mute" id="uL">Tu huella de carbono anual estimada</div>
+    <div class="n c" id="tot"></div>
+    <div class="co2-def">
+      <b>¿Qué significa kg CO₂e?</b> Es kilogramos de dióxido de carbono equivalente: reúne en una sola medida el impacto climático de todos los gases de efecto invernadero que producen tus hábitos en un año.
+    </div>
+    <div class="eq-grid" id="eq"></div>
+    ${base.unknowns.length ? `<div class="notice" style="text-align:left">ℹ️ <b>Nota sobre respuestas aproximadas:</b> Marcaste “No lo sé” en ${base.unknowns.join(", ")}. Se emplearon valores típicos de referencia de Oaxaca para evitar falsa precisión.</div>` : ""}
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn" id="sv">${st.savedAt ? "✓ Guardado en mi progreso" : "💾 Guardar en mi progreso"}</button>
+      <button class="btn sec" data-go="1">✏️ Editar respuestas</button>
+    </div>
+  </section>
+
+  <div id="dl"></div>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>Desglose por categoría (%)</h2>
+      <p class="mute small" style="margin-top:-4px">Cada sector muestra su proporción directa sobre tu total anual.</p>
+      <div class="cv"><canvas id="c1"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Tú vs. estudiante tipo en Oaxaca</h2>
+      <p class="mute small" style="margin-top:-4px">Referencia ilustrativa de la sección 7.4 (1,449.2 kg CO₂e/año).</p>
+      <div class="cv"><canvas id="c2"></canvas></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0">🔮 Simulador de escenarios en tiempo real</h2>
+      <button class="btn sec sm" id="resetSim">↺ Restablecer</button>
+    </div>
+    <p class="mute small">Mueve los controles para ver al instante cómo cambia tu huella anual y las gráficas.</p>
+
+    <div class="fld">
+      <div class="top">
+        <b>🥩 Porciones de carne de res por semana</b>
+        <span class="val"><span id="sv-beef">${fmt(st.sim.beef,1)}</span> porc./sem</span>
+      </div>
+      <div class="ctl">
+        <button type="button" data-sim="beef" data-delta="-0.5" aria-label="Menos res">−</button>
+        <input type="range" id="sr-beef" data-simr="beef" min="0" max="${maxBeef}" step="0.5" value="${st.sim.beef}">
+        <button type="button" data-sim="beef" data-delta="0.5" aria-label="Más res">+</button>
+      </div>
+    </div>
+
+    ${canSimCar ? `
+    <div class="fld">
+      <div class="top">
+        <b>🚗 Kilómetros semanales en ${st.ans.t1 === "moto" ? "motocicleta" : "automóvil"}</b>
+        <span class="val"><span id="sv-carKm">${fmt(st.sim.carKm,0)}</span> km/sem</span>
+      </div>
+      <div class="ctl">
+        <button type="button" data-sim="carKm" data-delta="-5" aria-label="Menos km">−</button>
+        <input type="range" id="sr-carKm" data-simr="carKm" min="0" max="${maxKm}" step="5" value="${st.sim.carKm}">
+        <button type="button" data-sim="carKm" data-delta="5" aria-label="Más km">+</button>
+      </div>
+    </div>` : `
+    <div class="fld">
+      <div class="top"><b>🚌 Movilidad de bajas emisiones</b><span class="pill">¡Bien hecho!</span></div>
+      <p class="mute small" style="margin:4px 0 0">Ya te trasladas en ${st.ans.t1 === "bike" ? "bicicleta o caminata" : "transporte público"}, por lo que tu transporte terrestre ya tiene una huella reducida (${fmt(base.detail.land,1)} kg CO₂e/año).</p>
+    </div>`}
+
+    <div class="fld">
+      <div class="top">
+        <b>💡 Reducción en el consumo eléctrico del hogar</b>
+        <span class="val"><span id="sv-elecPct">${st.sim.elecPct}</span> % menos</span>
+      </div>
+      <div class="ctl">
+        <button type="button" data-sim="elecPct" data-delta="-5" aria-label="Menos ahorro">−</button>
+        <input type="range" id="sr-elecPct" data-simr="elecPct" min="0" max="40" step="5" value="${st.sim.elecPct}">
+        <button type="button" data-sim="elecPct" data-delta="5" aria-label="Más ahorro">+</button>
+      </div>
+    </div>
+
+    <div class="sim-res" id="simRes"></div>
+  </section>
+
+  <section class="card">
+    <h2>🎯 Tus 5 consejos personalizados (ordenados por impacto)</h2>
+    <p class="mute small">Marca las acciones que estás dispuesto a aplicar para calcular tu potencial de reducción anual y ahorro en pesos.</p>
+    <div class="advice-list" id="advList"></div>
+    <div class="commit-bar" id="commitBar"></div>
+  </section>
+
+  <section class="card">
+    <h2>⭐ Validación rápida (1 clic)</h2>
+    <p class="mute small" style="margin:0 0 8px">¿Qué tan fácil te resultó usar HuellaClara? (1 = difícil, 5 = muy fácil)</p>
+    <div class="rate-row">
+      ${[1,2,3,4,5].map(function(v){
+        return `<button type="button" class="rate-btn ${st.rated===v?"on":""}" data-rate="${v}">${v}${v===5?" · Muy fácil":v===1?" · Difícil":""}</button>`;
+      }).join("")}
+    </div>
+    <p class="mute small" id="rateMsg" style="margin:8px 0 0">${st.rated ? "✓ ¡Gracias! Tu evaluación anónima se registró en los indicadores del piloto." : "Tu respuesta ayuda a evaluar la meta de usabilidad (≥ 80 %)."}</p>
+  </section>
+
+  <section class="card">
+    <h2>📤 Compartir mi resultado</h2>
+    <p class="mute small">Copia tu resumen anual para compartirlo con tu grupo o familia.</p>
+    <div class="row" style="margin:0;justify-content:flex-start">
+      <button class="btn" id="cp">Copiar resumen</button>
+      <a class="btn sec" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn sec" data-go="0">↺ Empezar de nuevo</button>
+    </div>
+    <pre id="shr" style="white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0 0"></pre>
+  </section>`;
+
+  renderAdviceList(adv);
+  updateCarbonView(true, adv);
+}
+
+/* Plugin ligero para dibujar porcentajes sobre la gráfica de dona (Anexo C.1) */
+var donutPctPlugin = {
+  id: "donutPctPlugin",
+  afterDatasetsDraw: function(chart){
+    var ctx = chart.ctx;
+    var ds = chart.data.datasets[0];
+    var total = ds.data.reduce(function(a, b){ return a + b; }, 0);
+    if(!total) return;
+    var meta = chart.getDatasetMeta(0);
+    ctx.save();
+    ctx.font = "700 13px system-ui, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    meta.data.forEach(function(arc, i){
+      var val = ds.data[i];
+      var pct = (val / total) * 100;
+      if(pct < 5) return;
+      var pos = arc.tooltipPosition();
+      ctx.fillText(Math.round(pct) + "%", pos.x, pos.y);
+    });
+    ctx.restore();
+  }
+};
+
+function thm(){ return getComputedStyle(document.body).color; }
+
+function updateCarbonView(build, advList){
+  var base = calcCarbon(st.ans, null);
+  var sim = calcCarbon(st.ans, st.sim);
+  var changed = simChanged();
+  var cur = changed ? sim : base;
+
+  $("#uL").textContent = changed ? "Tu huella anual simulada (con cambios)" : "Tu huella de carbono anual estimada";
+  $("#tot").textContent = fmt(cur.total, 1) + " kg CO₂e / año";
+
+  var kmCarEq = cur.total / F.car;
+  var treesEq = cur.total / 21;
+  $("#eq").innerHTML = `
+    <div class="eq-box"><span style="font-size:1.5rem">🚗</span><div>Equivale a recorrer <b>${fmt(kmCarEq, 0)} km en automóvil particular</b> a gasolina.</div></div>
+    <div class="eq-box"><span style="font-size:1.5rem">🌳</span><div>Se requieren <b>${fmt(treesEq, 1)} árboles maduros durante un año</b> para absorberlo.</div></div>
+  `;
+
+  // Comparativa con última medición guardada
+  var hs = hist(), pv = hs[hs.length - 1];
+  if(st.savedAt && pv && pv.t === st.savedAt) pv = hs[hs.length - 2];
+  $("#dl").innerHTML = pv ? deltaCard(base.total, pv.total, "tu última medición guardada") : "";
+  var sv = $("#sv");
+  if(sv){ sv.disabled = !!st.savedAt; sv.textContent = st.savedAt ? "✓ Guardado en mi progreso" : "💾 Guardar en mi progreso"; }
+
+  // Resumen del simulador
+  var diff = base.total - sim.total;
+  var pctDiff = base.total > 0 ? (diff / base.total) * 100 : 0;
+  $("#simRes").innerHTML = changed
+    ? (diff >= 0
+      ? `✨ Con este escenario ahorrarías <b>${fmt(diff, 1)} kg CO₂e al año</b> (<b>−${fmt(pctDiff, 1)} %</b>), bajando de ${fmt(base.total,1)} a <b>${fmt(sim.total,1)} kg CO₂e/año</b>.`
+      : `📈 Este escenario aumentaría tu huella en <b>${fmt(Math.abs(diff), 1)} kg CO₂e al año</b> (+${fmt(Math.abs(pctDiff), 1)} %).`)
+    : "Desliza cualquier control para simular un cambio de hábito y observar el impacto inmediato.";
+
+  // Texto para compartir
+  var topIdx = maxCat(base.cats);
+  var txt = "🌿 Mi huella de carbono anual con HuellaClara (Oaxaca)\n" +
+    "🌎 Total: " + fmt(base.total, 1) + " kg CO₂e / año\n" +
+    "📊 Mayor impacto: " + REF_CATS[topIdx] + " (" + fmt(base.cats[topIdx] / base.total * 100, 0) + " %)\n" +
+    "🌳 Equivale a " + fmt(base.total / 21, 1) + " árboles por un año.\n" +
+    "¿Ya conoces la tuya?";
+  $("#shr").textContent = txt;
+  $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+  $("#cp").onclick = function(){
+    var b = $("#cp");
+    var ok = function(){ b.textContent = "¡Copiado! ✓"; };
+    var fb = function(){
+      var r = document.createRange(); r.selectNodeContents($("#shr"));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = "Texto seleccionado";
+    };
+    try{ navigator.clipboard.writeText(txt).then(ok, fb); }catch(e){ fb(); }
+  };
+
+  // Gráficas
+  var tc = thm();
+  var cols = ["#2678a8", "#c47125", "#2f7d52"];
+  var d1 = {
+    labels: REF_CATS,
+    datasets: [{data: cur.cats.map(function(x){ return Math.round(x*10)/10; }), backgroundColor: cols, borderWidth: 0}]
+  };
+  var ds2 = [
+    {label:"Tu huella", data: base.cats.map(function(x){return Math.round(x*10)/10;}), backgroundColor:"#2f7d52"},
+    {label:"Estudiante tipo (Oaxaca)", data: REF_OAX, backgroundColor:"#97a89e"}
+  ];
+  if(changed){
+    ds2.splice(1, 0, {label:"Con simulador", data: sim.cats.map(function(x){return Math.round(x*10)/10;}), backgroundColor:"#c47125"});
+  }
+  var d2 = {labels: REF_CATS, datasets: ds2};
+
+  if(build || !charts.a || !charts.a.canvas || !document.body.contains(charts.a.canvas)){
+    ["a","b"].forEach(function(k){ if(charts[k]){ charts[k].destroy(); charts[k] = null; } });
+    Chart.defaults.color = tc;
+    charts.a = new Chart($("#c1"), {
+      type:"doughnut", data:d1, plugins:[donutPctPlugin],
+      options:{responsive:true, maintainAspectRatio:false, cutout:"54%", plugins:{legend:{position:"bottom"}}}
+    });
+    charts.b = new Chart($("#c2"), {
+      type:"bar", data:d2,
+      options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true, title:{display:true, text:"kg CO₂e / año"}, grid:{color:"rgba(128,128,128,.2)"}}, x:{grid:{display:false}}}, plugins:{legend:{position:"bottom"}}}
+    });
+  } else {
+    charts.a.data = d1; charts.a.update();
+    charts.b.data = d2; charts.b.update();
+  }
+
+  if(advList) updateCommitSummary(advList);
+}
+
+function renderAdviceList(advList){
+  var el = $("#advList");
+  if(!el) return;
+  el.innerHTML = advList.map(function(item, idx){
+    var picked = !!st.picked[item.id];
+    var diffCls = item.diff === "Baja" ? "low" : item.diff === "Media" ? "med" : "high";
+    return `<div class="advice ${picked ? "picked" : ""}">
+      <div class="adv-top">
+        <div>
+          <h3 style="margin:0">${idx + 1}. ${item.icon} ${item.title}</h3>
+          <div class="adv-tags">
+            <span class="tag">${item.cat}</span>
+            <span class="tag ${diffCls}">Dificultad: ${item.diff}</span>
+          </div>
+        </div>
+        <button type="button" class="btn sm ${picked ? "" : "sec"}" data-pick="${item.id}">
+          ${picked ? "✓ Acción elegida" : "+ Elegir acción"}
+        </button>
+      </div>
+      <p class="mute small" style="margin:4px 0 8px">${item.desc}</p>
+      <div class="adv-save">
+        🌱 Ahorro estimado: <b>${fmt(item.save, 1)} kg CO₂e / año</b>
+        ${item.mxn > 0 ? ` · 💰 Ahorro económico aprox.: <b>$${fmt(item.mxn, 0)} MXN / año</b>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  updateCommitSummary(advList);
+}
+
+function updateCommitSummary(advList){
+  var sumCo2 = 0, sumMxn = 0, cnt = 0;
+  advList.forEach(function(x){
+    if(st.picked[x.id]){ sumCo2 += x.save; sumMxn += x.mxn; cnt++; }
+  });
+  var bar = $("#commitBar");
+  if(!bar) return;
+  bar.innerHTML = cnt > 0
+    ? `✅ Has elegido <b>${cnt} ${cnt===1?"acción":"acciones"}</b>: podrías evitar <b>${fmt(sumCo2,1)} kg CO₂e/año</b> y ahorrar aprox. <b>$${fmt(sumMxn,0)} MXN/año</b>.`
+    : "Selecciona al menos una acción que consideres viable para ver tu meta personal de reducción y ahorro económico.";
+}
+
+/* ============================================================
+   8. MÓDULO COMPLEMENTARIO: HUELLA HÍDRICA (Sección 6.3)
+   ============================================================ */
+function waterView(){
+  var w = calcWater(st.ans);
+  var garrafones = w.total / 20;
+  return `
+  <section class="card big">
+    <span class="pill water">Módulo complementario · Alimentación y desperdicio</span>
+    <div class="mute" style="margin-top:8px">Huella hídrica alimentaria anual estimada</div>
+    <div class="n w">${fmt(w.total, 0)} L / año</div>
+    <div class="eq-grid">
+      <div class="eq-box"><span style="font-size:1.5rem">💧</span><div>Equivale a <b>${fmt(garrafones, 0)} garrafones de agua de 20 L</b> al año.</div></div>
+      <div class="eq-box"><span style="font-size:1.5rem">🌵</span><div>Oaxaca presenta alta vulnerabilidad ante sequías; reducir res y desperdicio ahorra miles de litros de agua dulce.</div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Desglose de tu huella hídrica alimentaria</h2>
+    <p class="mute small">Calculado con tus mismas respuestas de dieta (A1–A6) usando referencias de Mekonnen y Hoekstra (2011, 2012).</p>
+    <div class="cv"><canvas id="cw"></canvas></div>
+  </section>`;
+}
+function drawWaterChart(){
+  var cv = $("#cw"); if(!cv) return;
+  var w = calcWater(st.ans);
+  try{ if(charts.w) charts.w.destroy(); }catch(e){}
+  Chart.defaults.color = thm();
+  charts.w = new Chart(cv, {
+    type:"doughnut",
+    plugins:[donutPctPlugin],
+    data:{
+      labels:["Carne de res", "Cerdo, pollo, lácteos y huevo", "Vegetales y leguminosas", "Desperdicio de alimentos"],
+      datasets:[{data:[Math.round(w.beef), Math.round(w.otherAnimal), Math.round(w.veg), Math.round(w.waste)], backgroundColor:["#b84a39","#2678a8","#2f7d52","#c47125"], borderWidth:0}]
+    },
+    options:{responsive:true, maintainAspectRatio:false, cutout:"54%", plugins:{legend:{position:"bottom"}}}
+  });
+}
+
+/* ============================================================
+   9. MI PROGRESO (Historial local anual)
+   ============================================================ */
+function hist(){ var h = ls("huellaclara:hist"); return Array.isArray(h) ? h : []; }
+function dt(t){ return new Date(t).toLocaleDateString("es-MX", {day:"numeric", month:"short", year:"numeric"}); }
+function tm(t){ return new Date(t).toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit"}); }
+
+function saveProgress(){
+  var res = calcCarbon(st.ans, null);
+  var w = calcWater(st.ans);
+  var t = Date.now(), h = hist();
+  h.push({t:t, cats:res.cats, total:res.total, water:w.total});
+  ls("huellaclara:hist", h.slice(-100));
+  st.savedAt = t;
+  updateCarbonView(false);
+}
+
+function deltaCard(cur, prev, ref){
+  var d = cur - prev, p = prev ? (d / prev * 100) : 0;
+  var good = d <= 0;
+  var line = Math.abs(p) < 0.5
+    ? "➖ Tu huella de carbono anual se mantiene igual respecto a " + ref + "."
+    : (d < 0
+      ? "📉 ¡Redujiste tu huella en <b>" + fmt(Math.abs(d),1) + " kg CO₂e/año</b> (−" + fmt(Math.abs(p),1) + " %) respecto a " + ref + "!"
+      : "📈 Tu huella subió <b>" + fmt(Math.abs(d),1) + " kg CO₂e/año</b> (+" + fmt(Math.abs(p),1) + " %) respecto a " + ref + ". ¡Cada cambio cuenta!");
+  return `<section class="card delta ${good ? "good" : "up"}">
+    <h2>${good ? "🎉 ¡Vas por buen camino!" : "💪 ¡Sigue avanzando!"}</h2>
+    <p>${line}</p>
+  </section>`;
+}
+
+function progressView(){
+  var h = hist();
+  if(!h.length){
+    return `<section class="card big">
+      <h2>📈 Mi progreso</h2>
+      <p class="mute">Aún no tienes mediciones guardadas. Guarda tu resultado anual para comparar tu avance con el tiempo.</p>
+      <button class="btn" data-tab="0">Volver a mi huella</button>
+    </section>`;
+  }
+  var out = "";
+  if(h.length >= 2){
+    out += deltaCard(h[h.length-1].total, h[h.length-2].total, "tu medición anterior");
+  } else {
+    out += `<section class="card"><p style="margin:0">Tienes 1 medición guardada. Vuelve a calcular después de aplicar algún hábito para ver tu evolución. 🌱</p></section>`;
+  }
+  out += `<section class="card"><h2>📈 Evolución anual (kg CO₂e / año)</h2><div class="cv"><canvas id="c3"></canvas></div></section>`;
+  out += `<section class="card"><h2>🗂 Mis mediciones guardadas</h2>` + h.slice().reverse().map(function(r){
+    var top = maxCat(r.cats);
+    return `<div class="rec">
+      <div><b>${dt(r.t)}</b> <span class="mute">${tm(r.t)}</span></div>
+      <div>🌎 <b>${fmt(r.total,1)} kg CO₂e/año</b> · 💧 ${fmt(r.water||0,0)} L agua/año</div>
+      <div class="mute small">Categoría principal: <span class="pill">${REF_CATS[top]}</span></div>
+    </div>`;
+  }).join("") + `</section>`;
+  out += st.confirmDel
+    ? `<div class="card"><b>¿Borrar todo tu historial?</b><p class="mute small">Se eliminarán las mediciones guardadas en este navegador.</p><div class="row" style="margin:0"><button class="btn sec" data-del="no">Cancelar</button><button class="btn" style="background:var(--danger)" data-del="yes">Sí, borrar</button></div></div>`
+    : `<div style="text-align:center;margin-bottom:24px"><button class="link" data-del="ask">Borrar mi historial personal</button></div>`;
+  return out;
+}
+
+function drawProgChart(){
+  var h = hist(), cv = $("#c3");
+  if(!h.length || !cv) return;
+  try{ if(charts.p) charts.p.destroy(); }catch(e){}
+  Chart.defaults.color = thm();
+  charts.p = new Chart(cv, {
+    type:"line",
+    data:{
+      labels: h.map(function(r){ return new Date(r.t).toLocaleDateString("es-MX",{day:"numeric",month:"short"}) + " " + tm(r.t); }),
+      datasets:[{label:"kg CO₂e / año", data:h.map(function(r){return Math.round(r.total*10)/10;}), borderColor:"#2f7d52", backgroundColor:"rgba(47,125,82,0.18)", fill:true, tension:.3, pointRadius:5}]
+    },
+    options:{responsive:true, maintainAspectRatio:false, scales:{y:{beginAtZero:true, grid:{color:"rgba(128,128,128,.2)"}}, x:{grid:{display:false}}}, plugins:{legend:{display:false}}}
+  });
+}
+
+/* ============================================================
+   10. COMUNIDAD, RETOS INSTITUCIONALES Y PANEL PILOTO (Cap. 12)
+   ============================================================ */
+function joined(){ return ls("huellaclara:reto") || {}; }
+
+function communityView(){
+  var N0 = 60; // Encuesta diagnóstica (Anexo A, n=60)
+  var runs = ls("huellaclara:runs") || [];
+  var n = N0 + runs.length;
+  var avg = [0,1,2].map(function(j){
+    var s = REF_OAX[j] * N0;
+    runs.forEach(function(r){ s += (r.cats ? r.cats[j] : 0); });
+    return s / n;
+  });
+  var tot = avg[0] + avg[1] + avg[2];
+  var top = maxCat(avg);
+
+  // Indicadores del piloto (Capítulo 12)
+  var stats = getStats();
+  var finishRate = stats.started > 0 ? Math.min(100, (stats.completed / stats.started) * 100) : 0;
+  var easyCount = stats.ratings.filter(function(r){ return r >= 4; }).length;
+  var usabilityRate = stats.ratings.length > 0 ? (easyCount / stats.ratings.length) * 100 : 0;
+  var commitKeys = Object.keys(stats.commits || {});
+  var withAction = 0, totalCo2Saved = 0, totalMxnSaved = 0;
+  commitKeys.forEach(function(k){
+    var c = stats.commits[k];
+    if(c && c.count > 0){ withAction++; totalCo2Saved += c.co2; totalMxnSaved += c.mxn; }
+  });
+  var denomIntent = Math.max(stats.completed, commitKeys.length);
+  var intentRate = denomIntent > 0 ? (withAction / denomIntent) * 100 : 0;
+  var avgMxnUser = withAction > 0 ? (totalMxnSaved / withAction) : 0;
+
+  var J = joined();
+  var ch = [
+    {id:"oax_beef", t:"🥗 Reto ITO: evitar 5,000 kg CO₂e/año cambiando 1 día de carne de res por leguminosas o pollo", goal:5000, base:2850, add:419, s:"kg CO₂e"},
+    {id:"oax_mob",  t:"🚌 Reto Valles Centrales: ahorrar 3,000 kg CO₂e/año compartiendo auto o usando transporte público", goal:3000, base:1760, add:176, s:"kg CO₂e"}
+  ];
+
+  return `
+  <section class="card">
+    <h2>👥 Panorama de la comunidad estudiantil (Oaxaca)</h2>
+    <p class="mute small">Promedio agregado anónimo de ${n} perfiles (base de 60 estudiantes de la encuesta diagnóstica + ${runs.length} cálculo${runs.length===1?"":"s"} en este dispositivo). Total promedio: <b>${fmt(tot,1)} kg CO₂e/año</b>.</p>
+    ${avg.map(function(v, j){
+      var p = tot > 0 ? (v / tot * 100) : 0;
+      return `<div style="margin:10px 0">
+        <div style="display:flex;justify-content:space-between"><span>${REF_CATS[j]}</span><b>${fmt(v,1)} kg CO₂e (${fmt(p,0)} %)</b></div>
+        <div class="bar"><i style="width:${p}%"></i></div>
+      </div>`;
+    }).join("")}
+    <p style="margin-bottom:0">La categoría con mayor peso comunitario es <b>${REF_CATS[top]}</b>.</p>
+  </section>
+
+  <section class="card">
+    <h2>🏆 Retos colectivos en el plantel</h2>
+    <p class="mute small">Simulación local de retos grupales propuestos para la comunidad universitaria.</p>
+    ${ch.map(function(c){
+      var cur = c.base + (J[c.id] ? c.add : 0);
+      var p = Math.min(100, cur / c.goal * 100);
+      return `<div style="margin:16px 0">
+        <b>${c.t}</b>
+        <div class="bar"><i style="width:${p}%"></i></div>
+        <div class="mute small">${fmt(cur,0)} / ${fmt(c.goal,0)} ${c.s} (${fmt(p,0)} %)</div>
+        <button class="btn sm ${J[c.id]?"sec":""}" style="margin-top:8px" data-join="${c.id}" ${J[c.id]?"disabled":""}>
+          ${J[c.id] ? "✓ Ya participas (+" + c.add + " " + c.s + ")" : "Me uno al reto"}
+        </button>
+      </div>`;
+    }).join("")}
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0">📊 Indicadores de evaluación del piloto (Cap. 12)</h2>
+      <button class="btn sec sm" id="exportCsv">⬇ Exportar CSV anónimo</button>
+    </div>
+    <p class="mute small">Métricas locales y anónimas registradas en este navegador para seguimiento académico.</p>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kv">${stats.completed}</div><div class="kl">Usuarios alcanzados (meta ≥ 100)</div></div>
+      <div class="kpi"><div class="kv">${fmt(finishRate,0)} %</div><div class="kl">Tasa de finalización (meta ≥ 75 %)</div></div>
+      <div class="kpi"><div class="kv">${stats.ratings.length ? fmt(usabilityRate,0)+" %" : "—"}</div><div class="kl">Usabilidad fácil 4–5 (meta ≥ 80 %)</div></div>
+      <div class="kpi"><div class="kv">${denomIntent ? fmt(intentRate,0)+" %" : "—"}</div><div class="kl">Intención de reducción (meta ≥ 70 %)</div></div>
+      <div class="kpi"><div class="kv">${fmt(totalCo2Saved,0)} kg</div><div class="kl">Emisiones evitadas potenciales (CO₂e/año)</div></div>
+      <div class="kpi"><div class="kv">$${fmt(avgMxnUser,0)}</div><div class="kl">Ahorro potencial prom. (MXN/año)</div></div>
+    </div>
+  </section>`;
+}
+
+function maxCat(a){ var m = 0; for(var j = 1; j < a.length; j++) if(a[j] > a[m]) m = j; return m; }
+
+function exportPilotCsv(){
+  var runs = ls("huellaclara:runs") || [];
+  var stats = getStats();
+  var lines = ["fecha_iso,semestre,transporte_kg_co2e,hogar_kg_co2e,alimentacion_kg_co2e,total_kg_co2e,acciones_elegidas,ahorro_co2e_elegido,ahorro_mxn_elegido"];
+  runs.forEach(function(r){
+    var c = (stats.commits && stats.commits[r.id]) || {count:0, co2:0, mxn:0};
+    lines.push([
+      new Date(r.t).toISOString(),
+      r.sem || "skip",
+      r.cats[0].toFixed(2),
+      r.cats[1].toFixed(2),
+      r.cats[2].toFixed(2),
+      r.total.toFixed(2),
+      c.count,
+      c.co2.toFixed(2),
+      Math.round(c.mxn)
+    ].join(","));
+  });
+  var blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "huellaclara_piloto_anonimo.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ============================================================
+   11. NAVEGACIÓN Y EVENTOS
+   ============================================================ */
+function go(n){
+  if(st.stage === 0 && n === 1) trackStart();
+  st.stage = n;
+  setProg();
+  if(n === 0){
+    welcome();
+  } else if(n >= 1 && n <= 3){
+    step(n);
+  } else {
+    var base = calcCarbon(st.ans, null);
+    st.runId = "r_" + Date.now();
+    st.picked = {};
+    st.rated = null;
+    st.savedAt = null;
+    st.tab = 0;
+    initSim();
+    trackComplete(st.runId, base.cats, base.total, st.ans.p1);
+    results();
+  }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.addEventListener("click", function(e){
+  var t = e.target.closest("button");
+  if(!t) return;
+  var d = t.dataset;
+
+  if(d.go !== undefined){ go(+d.go); return; }
+
+  // Selección de botones de opción del cuestionario
+  if(d.f && d.v !== undefined){
+    var numFields = ["t2","t3","t4","h3","a1","a2","a3","a4","a5"];
+    var val = numFields.indexOf(d.f) >= 0 ? parseFloat(d.v) : (d.f === "a6" && d.v !== "unk" ? parseFloat(d.v) : d.v);
+    st.ans[d.f] = val;
+    if(d.f === "t1"){
+      if(val === "car_solo") st.ans.t4 = 1;
+      else if(val === "car_shared" && st.ans.t4 < 2) st.ans.t4 = 2;
+      else if(!isCar(val)) st.ans.t4 = 1;
+    }
+    if(d.f === "h1") st.ans.h1Exact = "";
+    step(st.stage);
+    return;
+  }
+
+  // Botones +/- del simulador
+  if(d.sim && d.delta){
+    var k = d.sim, delta = parseFloat(d.delta);
+    var inp = $("#sr-" + k);
+    if(inp){
+      var mn = parseFloat(inp.min), mx = parseFloat(inp.max);
+      var nv = Math.min(mx, Math.max(mn, Math.round((st.sim[k] + delta) * 10) / 10));
+      st.sim[k] = nv;
+      inp.value = nv;
+      $("#sv-" + k).textContent = k === "beef" ? fmt(nv, 1) : fmt(nv, 0);
+      updateCarbonView(false);
+    }
+    return;
+  }
+
+  if(t.id === "resetSim"){ initSim(); results(); return; }
+
+  if(d.pick){
+    st.picked[d.pick] = !st.picked[d.pick];
+    var adv = buildAdvice(st.ans, calcCarbon(st.ans, null));
+    renderAdviceList(adv);
+    updateCommitStats(st.runId, adv);
+    return;
+  }
+
+  if(d.rate){
+    var rv = +d.rate;
+    var s = getStats();
+    if(st.rated === null){
+      s.ratings.push(rv);
+    } else if(s.ratings.length){
+      s.ratings[s.ratings.length - 1] = rv;
+    }
+    saveStats(s);
+    st.rated = rv;
+    document.querySelectorAll("[data-rate]").forEach(function(b){ b.classList.toggle("on", +b.dataset.rate === rv); });
+    $("#rateMsg").textContent = "✓ ¡Gracias! Tu calificación (" + rv + "/5) se registró de forma anónima en los indicadores del piloto.";
+    return;
+  }
+
+  if(d.tab !== undefined){ st.tab = +d.tab; results(); return; }
+  if(d.prog){ st.stage = 4; st.tab = 2; setProg(); results(); return; }
+  if(t.id === "sv"){ if(!st.savedAt) saveProgress(); return; }
+  if(d.join){ var J = joined(); J[d.join] = true; ls("huellaclara:reto", J); results(); return; }
+  if(d.del){
+    if(d.del === "yes"){ st.savedAt = null; ls("huellaclara:hist", []); }
+    st.confirmDel = (d.del === "ask");
+    results();
+    return;
+  }
+  if(t.id === "exportCsv"){ exportPilotCsv(); return; }
+  if(t.id === "howBtn"){ var hw = $("#how"); hw.open = true; hw.scrollIntoView({behavior:"smooth"}); return; }
+  if(t.id === "themeBtn"){
+    var root = document.documentElement;
+    var isDark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
+    root.dataset.theme = isDark ? "light" : "dark";
+    if(st.stage === 4) results();
+  }
+});
+
+document.addEventListener("input", function(e){
+  if(e.target.id === "kwhExact"){
+    st.ans.h1Exact = e.target.value;
+    return;
+  }
+  var k = e.target.dataset && e.target.dataset.simr;
+  if(k && st.sim){
+    st.sim[k] = parseFloat(e.target.value);
+    $("#sv-" + k).textContent = k === "beef" ? fmt(st.sim[k], 1) : fmt(st.sim[k], 0);
+    updateCarbonView(false);
+  }
+});
+
+/* Tabla de factores documentados (Anexo B) */
+$("#ftab").innerHTML = "<tr><th>Categoría</th><th>Actividad o insumo</th><th>Factor</th><th>Unidad</th><th>Fuente y año</th></tr>" +
+  FACTORS.map(function(x){
+    return `<tr><td>${x.cat}</td><td>${x.name}</td><td><b>${fmt(x.f, 3)}</b></td><td>${x.unit}</td><td>${x.src} (${x.yr})</td></tr>`;
+  }).join("");
+
+if(window.matchMedia){
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if(st.stage === 4) results(); });
+}
+
+go(0);
+})();
+</script>
+</body>
+</html>
